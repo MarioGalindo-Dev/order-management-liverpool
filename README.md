@@ -108,7 +108,7 @@ The base URL is configurable through `MOCK_API_BASE_URL`.
 Start MongoDB:
 
 ```bash
-docker compose up -d mongodb
+docker compose up
 ```
 
 Check its status:
@@ -311,7 +311,7 @@ For integration tests using the `test` profile, start the local MongoDB
 container first:
 
 ```bash
-docker compose up -d mongodb
+docker compose up 
 ./mvnw test -Dspring.profiles.active=test
 ```
 

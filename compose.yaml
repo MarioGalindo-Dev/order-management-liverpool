@@ -3,11 +3,54 @@ services:
     image: mongo:8.0
     ports:
       - "27017:27017"
-   # environment:
-      #MONGO_INITDB_ROOT_USERNAME: admin
-      #MONGO_INITDB_ROOT_PASSWORD: admin123
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
     volumes:
       - mongodb_data:/data/db
+    networks:
+      - liverpool-network
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mongosh",
+          "--quiet",
+          "--username",
+          "admin",
+          "--password",
+          "admin123",
+          "--authenticationDatabase",
+          "admin",
+          "--eval",
+          "db.adminCommand('ping').ok"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  order-management:
+    container_name: liverpool-order-management
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: container
+      SPRING_MONGODB_URI: "mongodb://admin:admin123@mongodb:27017/order_management?authSource=admin"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - liverpool-network
+    restart: unless-stopped
 
 volumes:
   mongodb_data:
+
+networks:
+  liverpool-network:
+    name: liverpool-network
